@@ -1,0 +1,10 @@
+name = "lithium"
+defaultTargets = ["Lithium"]
+
+[[lean_lib]]
+name = "Lithium"
+
+# Examples that run the `inox?` tactic; they need an `inox` binary with
+# `--model-format=smtlib` on the PATH. Build with `lake build LithiumTest`.
+[[lean_lib]]
+name = "LithiumTest"

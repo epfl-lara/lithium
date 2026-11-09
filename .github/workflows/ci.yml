@@ -1,0 +1,33 @@
+name: Lithium CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a Lake package
+        id: package
+        run: |
+          if [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No lakefile at this commit, nothing to build."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Installs the toolchain from lean-toolchain, restores the .lake cache,
+      # runs `lake build`, and `lake test` when the package has a test driver.
+      - uses: leanprover/lean-action@v1
+        if: steps.package.outputs.found == 'true'
