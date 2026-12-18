@@ -34,3 +34,14 @@ example (a b : Nat) : a - b + b = a := by
 example (s : String) : s.length > 0 := by
   fail_if_success inox?
   sorry
+
+-- The nested wildcard compiles to sparse Nat and List cases.
+def prefixOf : Nat → List Int → List Int
+  | n+1, x :: xs => x :: prefixOf n xs
+  | _, _ => []
+
+example (n : Nat) (xs : List Int) : prefixOf n xs = [] := by
+  expect_counterexample
+
+example (n : Nat) (xs : List Int) : prefixOf n xs = xs := by
+  expect_counterexample
