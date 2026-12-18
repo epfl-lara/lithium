@@ -1,0 +1,5 @@
+(define-fun-rec visits ((e Int)) Int (ite (<= e 0) 1 (+ (visits (- e 1)) 2)))
+(declare-const n Int)
+(assert (>= n 0))
+(assert (not (= (<= (visits n) 101) (<= n 50))))
+(check-sat)

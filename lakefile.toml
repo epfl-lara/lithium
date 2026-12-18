@@ -8,3 +8,6 @@ name = "Lithium"
 # `--model-format=smtlib` on the PATH. Build with `lake build LithiumTest`.
 [[lean_lib]]
 name = "LithiumTest"
+
+[[lean_lib]]
+name = "LithiumBench"

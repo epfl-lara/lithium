@@ -1,6 +1,9 @@
 # Lithium
 
-Lean 4 tooling for the [Inox](https://github.com/epfl-lara/inox) solver.
+Lean 4 tools for finding counterexamples and proving inductive properties.
+
+- Use `import Lithium` for counterexample search with [Inox](https://github.com/epfl-lara/inox), including the [bounded API](#bounded-counterexample-api).
+- Use `import Lithium.Horn` for [inductive proofs with joint numeric invariants](#inductive-proofs-with-lithium_horn).
 
 ## `inox?`: counterexamples for Lean goals
 
@@ -79,7 +82,7 @@ asserted.
   Bool ops, `+ - * / %` with Lean semantics (truncated `Nat` subtraction,
   Euclidean `/` `%`, `x/0 = 0`), `min`/`max`/`toNat`/`natAbs`, `∈` on lists,
   constructors, projections, lambdas and application.
-- `match` is translated by unfolding the matcher to `casesOn`, which becomes
+- `match` is translated by unfolding the matcher to ordinary or sparse `casesOn`, which becomes
   a TIP `match` (or `ite` for `Nat`/`Int`/`Bool`).
 - Definitions (user and library, e.g. `List.reverse`, `List.take`) are
   translated from their `eq_def` lemma into `define-funs-rec`, monomorphised
@@ -130,3 +133,49 @@ lake build LithiumTest
    sorts for type variables instead of `Int`.
 4. A certified mode that replays Inox's unrolling instances in Lean and
    closes the remaining ground goal with `grind`.
+
+### Bounded counterexample API
+
+`Lithium.Inox.findCounterexample goal maxUnroll` returns a typed result from
+`MetaM`. It uses Inox's unfolding-step limit per query and the existing
+`inox.timeout` and `inox.rounds` options. A confirmed result contains
+assignments in data-binder order after type specialization. Lithium evaluates
+the goal and all hypotheses before returning a confirmed result. The other
+results distinguish no model, unknown, and a model that could not be confirmed.
+Translation and solver errors propagate to the caller.
+
+`LithiumBench.Probe` provides a small command interface.
+
+```lean
+import LithiumBench.Probe
+
+#bounded_counterexample 12 in LithiumBench.dropIdempotent
+```
+
+The [induction experiments](experiments/induction/README.md) contain the Lean
+benchmark sample, its sources, and the optional Waterfall prototype.
+
+## Inductive proofs with `lithium_horn`
+
+```lean
+import Lithium.Horn
+
+def fuel : Nat → Nat
+  | 0 => 3
+  | n+1 => fuel n + 2
+
+theorem fuelCap (n : Nat) : fuel n ≤ 17 ↔ n ≤ 7 := by
+  lithium_horn n [fuel]
+```
+
+Lean extracts recursive equations and asks Eldarica for a relation between
+`fuel n` and `n`. It proves the proposed invariant by induction and uses it to
+prove the bound. When a candidate fails, bounded Lithium can supply a
+counterexample for the next query. Use `set_option lithium.horn.unroll 0` to
+disable that feedback.
+
+Run `lake build Lithium.Horn` and install `eld` on PATH or set
+`ELDARICA_JAR` to an assembly containing Eldarica. The
+[guide and examples](experiments/induction/horn/README.md) cover tree
+traversals, guards, auxiliary measures, counterexample refinement and
+optional Waterfall replay. Run `lake build LithiumTest.Horn` for offline tests.
