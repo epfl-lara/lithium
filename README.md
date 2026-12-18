@@ -203,3 +203,18 @@ its induction proof and the final arithmetic step. Rebuilding that source
 skips discovery even on a machine with an empty cache. The
 [benchmark runner](LithiumBench/TIP/README.md#lean-proof-discovery)
 can also save and independently compile suggestions in bulk.
+
+## Continuous integration
+
+[Lithium CI](.github/workflows/ci.yml) runs on pull requests, merge queue
+checks and pushes to `main`. To run it manually, select **Actions → Lithium
+CI → Run workflow** once the workflow is on the default branch. Making a
+repository public alone does not trigger this workflow.
+
+The **Build and test** check uses Ubuntu 24.04 and the Lean version in
+`lean-toolchain`. It builds Lithium, checks the offline Horn tests, exercises
+cache recovery, replays the [Bolts proofs](LithiumBench/Bolts/README.md)
+and typechecks all [TIP translations](LithiumBench/TIP/README.md).
+It requires no repository secrets. The full TIP proof search and live Inox
+tests are separate. Run `lake build LithiumTest` locally with Inox on PATH
+for the integration tests.

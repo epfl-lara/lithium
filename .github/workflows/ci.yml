@@ -4,45 +4,43 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Build and test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Check for a Lake package
-        id: package
+      - name: Install Lean from lean-toolchain and build Lithium
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          build: "true"
+          use-github-cache: "false"
+
+      - name: Build offline tests and benchmark support
+        run: lake build LithiumBench.Probe LithiumTest.Horn LithiumBench.TIP.Prod02
+
+      - name: Check Horn discovery, cache recovery and standalone proofs
         run: |
-          if [ -f lakefile.toml ] || [ -f lakefile.lean ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No lakefile at this commit, nothing to build."
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      # Installs the toolchain from lean-toolchain, restores the .lake cache,
-      # runs `lake build`, and `lake test` when the package has a test driver.
-      - uses: leanprover/lean-action@v1
-        if: steps.package.outputs.found == 'true'
-
-      - name: Check benchmarks and replay Horn models offline
-        if: steps.package.outputs.found == 'true'
-        run: lake build LithiumBench.Probe LithiumTest.Horn
-
-      - name: Check native Horn discovery and standalone proof replay
-        if: steps.package.outputs.found == 'true'
-        run: |
-          lake build LithiumBench.TIP.Prod02
           lake env lean -Dlithium.horn.cache=false -Dlithium.horn.unroll=0 experiments/induction/horn/Suggest.lean
           python3 experiments/induction/horn/check_suggestions.py
 
       - name: Discover and replay Bolts proofs with Lean alone
-        if: steps.package.outputs.found == 'true'
         run: python3 LithiumBench/Bolts/replay.py
+
+      - name: Typecheck all TIP translations
+        run: printf '%s\0' LithiumBench/TIP/*.lean | xargs -0 -n1 -P2 lean
