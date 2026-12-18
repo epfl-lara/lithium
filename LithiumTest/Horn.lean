@@ -1,4 +1,4 @@
-import Lithium.Horn
+import Lithium.Discover
 
 /-! Offline tests use fixed solver answers so that CI exercises actual
 extraction, backtracking and kernel replay without a solver installation. -/
@@ -84,7 +84,38 @@ example (n : Nat) : 0 ≤ cost n := by
     unless ms.size == 2 && (p.script p.rules).contains "(summary (+ c0_0 c0_1) (+ c0_1 1))" do
       throwError "Expected auxiliary measure step"
     let prove ← `(tactic| (intro k; induction k <;> simp only [step, cost] at * <;> omega))
-    search goal x ms p prove (← `(tactic| omega)) fun _ arity =>
-      answer "sat ((define-fun summary ((c Int) (d Int)) Bool (and (>= c 0) (>= d 2))))" arity
+    search goal x ms p prove (← `(tactic| omega)) (some fun _ arity =>
+      answer "sat ((define-fun summary ((c Int) (d Int)) Bool (and (>= c 0) (>= d 2))))" arity)
 
 end HornTest
+
+namespace DiscoveryTest
+
+set_option lithium.horn.unroll 0
+set_option lithium.horn.cache false
+
+def fuel : Nat → Nat
+  | 0 => 3
+  | n+1 => fuel n + 2
+
+-- Exercise both the plain structural proof path and the fallback to
+-- native synthesis. Both replacements are re-elaborated by the tactics.
+#guard_msgs (drop info) in
+example (n : Nat) : fuel n = 2 * n + 3 := by
+  lithium? [fuel]
+
+#guard_msgs (drop info) in
+example (n : Nat) : fuel n ≤ 17 ↔ n ≤ 7 := by
+  lithium? [fuel]
+
+-- The adjacent false threshold has no sufficient inductive predicate.
+example : ¬ (∀ n, fuel n ≤ 16 ↔ n ≤ 7) := by
+  fail_if_success
+    have wrong : ∀ n, fuel n ≤ 16 ↔ n ≤ 7 := by
+      intro n
+      lithium_horn n [fuel]
+  intro h
+  have atSeven := (h 7).mpr (by decide)
+  exact (by decide : ¬fuel 7 ≤ 16) atSeven
+
+end DiscoveryTest

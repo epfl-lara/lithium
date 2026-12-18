@@ -1,12 +1,12 @@
 # Discovering inductive lemmas with `lithium_horn`
 
-The tactic asks [Eldarica](https://github.com/uuverifiers/eldarica) for a relation between numeric observations of one recursive input. Lean extracts the transitions, checks the suggested lemma by induction, and uses it to prove the goal. Lithium can ask Inox for concrete inputs that distinguish a plausible invariant from a valid one.
+The tactic uses Lean’s arithmetic solver to discover a relation between numeric observations of one recursive input. Lean extracts the transitions, checks the suggested lemma by induction, and uses it to prove the goal. Lithium can ask Inox for concrete inputs that distinguish a plausible invariant from a valid one.
 
 The most useful cases are those where the target hides the induction invariant. A threshold on the cost of a tree traversal needs a relation between two counts. A nonnegativity proof for a sum needs a bound on its increments. An invariant that holds for cheap execution paths can fail on an expensive path even when the requested budget holds.
 
 ## Quick start
 
-Use Lean 4.37.0 and an `eld` executable on PATH. Alternatively set `ELDARICA_JAR` to the absolute path of an assembly containing `lazabs.Main` and its dependencies. The tested setup used Eldarica 2.3 from the Inox assembly. For counterexample feedback, add `inox` and `z3` to PATH or configure `inox.cmd`. Inox must support `--unroll-bound` and `--model-format=smtlib`. All files below run from the repository root.
+Use Lean 4.37.0. Set `lithium.horn.unroll` to zero for a purely Lean run. For optional counterexample feedback, put Inox and Z3 on PATH. Inox must support `--unroll-bound` and `--model-format=smtlib`.
 
 ```sh
 lake build Lithium.Horn LithiumBench
@@ -29,19 +29,55 @@ theorem fuelCap (n : Nat) : fuel n ≤ 17 ↔ n ≤ 7 := by
 
 The predicate inferred in the test run included `fuel n = 2*n + 3`. Once Lean proves that equation by induction, arithmetic settles the threshold. The same relation explains every other threshold for this function. This tactic uses the lemma locally.
 
+## From discovery to a source proof
+
+Use `lithium_horn? n [fuel]` in place of `lithium_horn n [fuel]` to request a **Try this** replacement in the editor. The replacement includes the invariant and its induction proof. Lean reparses and runs the displayed code before offering it. For a conjunction the tactic also tries to prove and apply the first conjunct alone. The default replay uses core Lean tactics. If you specify a custom `replay_by` block, the suggestion retains that block and its dependencies.
+
+Here is the fuel suggestion with formatting simplified. Accepting the suggestion removes the discovery call. To reuse the result across many theorems, move the local `have` to a named theorem.
+
+```lean
+theorem savedFuel (n : Nat) : fuel n ≤ 17 ↔ n ≤ 7 := by
+  have invariant : ∀ k : Nat, (fuel k : Int) = 2 * (k : Int) + 3 := by
+    intro k
+    induction k <;> simp only [fuel] at * <;> omega
+  have := invariant n
+  omega
+```
+
+Even before you accept a suggestion, the tactic saves a successful predicate under `.lake/lithium-horn/` when the current directory contains `.lake`. The key hashes the constructor transitions, excluding the requested bound. This lets another bound reuse the same relation. A cache hit skips synthesis but repeats induction and the final arithmetic proof. Files contain restricted predicate data. A stale, malformed or insufficient candidate cannot close a goal and normal search resumes. The cache holds one candidate per key and can be discarded at any time. Keep source proofs in version control for durable replay.
+
+[Suggest.lean](Suggest.lean) demonstrates this on TIP prod/prop_01. The supplied successor lemma corresponds to the companion prod/lemma_01. Run the replay test for cold discovery, warm reuse, standalone compilation without importing Lithium, and recovery from false cached predicates.
+
+```sh
+lake build Lithium.Horn LithiumBench.TIP.Prod02 LithiumBench
+lake env lean -Dlithium.horn.unroll=0 experiments/induction/horn/Suggest.lean
+python3 experiments/induction/horn/check_suggestions.py
+```
+
+## Native Horn solving
+
+[Native.lean](../../../Lithium/Horn/Native.lean) implements bounded predicate abstraction for one joint relation. It operates directly on the encoder's clauses. No solver process or SMT-LIB round trip is required. The trace still prints an SMT-LIB rendering for inspection.
+
+- Evaluate ground bases and one recursive step with numeric payloads set to zero. Include any concrete tuples supplied by Lithium. A line through two points suggests a candidate equality. Points on just one side suggest a bound. Integer cross multiplication avoids rounding slopes. The target itself and lower bounds from initial values provide further candidates.
+- For each candidate, ask Lean's `omega` to refute a violation of each constructor clause, with the candidate assumed on each child. Check learned tuples and the implication to the goal. This uses fresh symbolic variables and no hypotheses from the user’s goal. Samples only select templates.
+- If simple candidates fail, use Houdini elimination on up to twelve predicates. Assume their conjunction at each child. Remove predicates that cannot be established for every transition and repeat until the set stabilizes. The surviving conjunction must imply the requested property.
+- Return unknown when the search cannot establish a sufficient relation. This is a restricted core of Horn solving. It lacks general interpolation, disjunctive predicate generation, multiple interacting relation symbols and general nonlinear arithmetic. Lean's heartbeat budget bounds the computation.
+
+The `solvent` example shows why the elimination step matters. Income and expense both change by the same arbitrary signed amount. Sampling a zero payload suggests that each rate has a lower bound. A negative input breaks both guesses. The symbolic checks discard them and keep `income xs = expense xs + 1 ∧ 0 ≤ balance xs`. The first conjunct supplies the fact needed for the induction step of the second.
+
 ## How the search works
 
 1. **Choose observations.** The argument before the brackets is the induction variable. Lean finds numeric subexpressions of the target that depend on that variable. Order determines the columns of one relation. Use `tracking [extra t]` after the rules to include a further numeric term explicitly.
 2. **Extract equations.** Lean instantiates every constructor with fresh fields, then uses the bracketed definitions and proved lemmas as `simp only` rules. It also simplifies each measure on each child. Every occurrence on the same child shares a column. Calls on different children get distinct tuples. Numeric dependencies on a single child can add new columns, up to eight automatically added measures. Arithmetic, comparisons, casts, guards and truncated natural subtraction reuse Lithium's translator.
 3. **Ask a smaller question first.** Keep the base constructors and the first recursive constructor. When possible, replace all but its last recursive child by a ground base case. This can make a branching problem linear. It omits behaviors, so its model is just a candidate. If the small and full queries coincide, submit the query once.
-4. **Replay in Lean.** Read the solver's `define-fun` by parameter position. Build Lean expressions for the supported operations. Natural measures are cast to integers before interpreting signed arithmetic. The default proof uses structural induction, simplification, case splitting and `omega`. A second proof uses `omega` with the instantiated lemma to close the original goal. If either fails, restore the proof state.
+4. **Replay in Lean.** Map predicate arguments back to Lean terms by position. Build Lean expressions for the supported operations. Natural measures are cast to integers before interpreting signed arithmetic. The default proof uses structural induction, simplification, case splitting and `omega`. A second proof uses `omega` with the instantiated lemma to close the original goal. If either fails, restore the proof state.
 5. **Learn from a rejected proposal.** For a closed candidate with one input, ask bounded Lithium to refute it. Evaluate all measures on a confirmed witness and add the resulting tuple as a ground Horn fact. This excludes the rejected model from the next query. If feedback is unavailable or exhausted, try the full set of constructor clauses. An unsuccessful final attempt can ask Lithium to refute the original goal, including its local hypotheses.
 
 The [encoder](../../../Lithium/Horn/Encode.lean), [model reader](../../../Lithium/Horn/Model.lean) and [search procedure](../../../Lithium/Horn.lean) are Lean modules. The `Solver` argument of `search` allows alternative providers and offline replay tests. Importing `Lithium` alone keeps the standalone counterexample API.
 
 ## Examples and benefits
 
-All six properties below have executable proofs in [Discover.lean](Discover.lean). The results describe one run with Eldarica 2.3. Different solver versions can choose different models.
+The [integration examples](Discover.lean) exercise the native solver. Use `-Dlithium.horn.cache=false` to force fresh discovery.
 
 ### Keep correlated measurements together
 
@@ -60,7 +96,7 @@ S(v₁, e₁) ∧ S(v₂, e₂) → S(v₁ + v₂ + 1, e₁ + e₂ + 1)
 S(v, e) ∧ ¬(v ≤ 101 ↔ e ≤ 50) → false
 ```
 
-The first query specializes the left child to `(1, 0)`. Eldarica returns a relation including `v - 2*e = 1`. Lean proves it for **both arbitrary children**, where adding the two child equations and accounting for the parent gives exactly the needed result. No example trees, cost coefficients or transition formulas are supplied to the tactic. Independent summaries would permit combining a traversal with zero outputs and a different traversal with 127 visits. [Replay.lean](Replay.lean) rules out that combination and exhibits a tree showing why the bound 100 fails.
+The first query specializes the left child to `(1, 0)`. The native solver finds `v - 2*e = 1`. Lean proves it for **both arbitrary children**, where adding the two child equations and accounting for the parent gives exactly the needed result. No example trees, cost coefficients or transition formulas are supplied to the tactic. Independent summaries would permit combining a traversal with zero outputs and a different traversal with 127 visits. [Replay.lean](Replay.lean) rules out that combination and exhibits a tree showing why the bound 100 fails.
 
 ### Discover a missing measure
 
@@ -77,7 +113,7 @@ theorem total_nonneg (xs : List Int) : 0 ≤ total xs := by
   lithium_horn xs [total, delta]
 ```
 
-Induction on `0 ≤ total xs` leaves the sign of `delta xs` open. The encoder finds that call in the cons equation, enlarges the relation to `(total, delta)`, and derives the step `(s, d) ↦ (s+d, d+1)`. Eldarica proposes `0 ≤ total xs ∧ 2 ≤ delta xs`. A single induction proves both bounds. The caller supplies the definition of `delta` without guessing the strengthening.
+Induction on `0 ≤ total xs` leaves the sign of `delta xs` open. The encoder finds that call in the cons equation, enlarges the relation to `(total, delta)`, and derives the step `(s, d) ↦ (s+d, d+1)`. Lean proposes `0 ≤ total xs ∧ 2 ≤ delta xs`. A single induction proves both bounds. The caller supplies the definition of `delta` without guessing the strengthening.
 
 ### Preserve guards across three measures
 
@@ -105,8 +141,8 @@ theorem budget (p : Path) : work p ≤ 4 ↔ size p ≤ 1 := by
 | First query | The cheap step alone suggests that every one-step path costs 3. |
 | Replay | Lean cannot prove this for the expensive constructor. |
 | Bounded check | Inox returns `expensive stop`. Lean evaluates cost 4 and size 1. Both sides of the original equivalence are true. |
-| Refinement | Add `(assert (summary 4 1))`. The next model permits costs 3 through 4 for size 1 and at least 5 for size 2 or more. |
-| Final proof | Lean proves the revised disjunction for every path and discharges the budget. |
+| Refinement | Add `(assert (summary 4 1))`. The next model gives `2*size+1 ≤ work ≤ 3*size+1`. |
+| Final proof | Lean proves the revised bounds for every path and discharges the budget. |
 
 The same file proves the result again with Inox disabled, using the full transitions. For the stronger claim `work p ≤ 2 * size p + 1`, the same input really does violate the goal. The example gives a direct Lean refutation. [Feedback.lean](../../../LithiumTest/Feedback.lean) separately checks the feedback channel with controlled proposals and live Inox.
 
@@ -114,13 +150,13 @@ The same file proves the result again with Inox disabled, using the full transit
 
 `sumReverseSort` asks whether reversing a list and insertion-sorting it give equal sums. Two supplied Lean lemmas state how sum distributes over concatenation and insertion. These rewrites reduce the operations to the paired transition `(a,b) ↦ (a+x,x+b)`. Lean checks the proposed equality by induction.
 
-Direct Waterfall exhausted 1,000 attempts on this benchmark with definitions alone. The guided proof used two additional lemma statements. In [Waterfall.lean](Waterfall.lean), Waterfall proves each of them separately, and the Horn tactic handles the final induction. [Discover.lean](Discover.lean) supplies ordinary Lean proofs of both lemmas. This comparison demonstrates composition. It does not isolate a performance gain from Eldarica. See the [benchmark methodology](../README.md) for the separate 26-case baseline.
+Direct Waterfall exhausted 1,000 attempts on this benchmark with definitions alone. The guided proof used two additional lemma statements. In [Waterfall.lean](Waterfall.lean), Waterfall proves each of them separately, and the Horn tactic handles the final induction. [Discover.lean](Discover.lean) supplies ordinary Lean proofs of both lemmas. This comparison demonstrates composition. It does not isolate a performance gain from Horn search. See the [benchmark methodology](../README.md) for the separate 26-case baseline.
 
 ## Options, tests and limitations
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `lithium.horn.timeout` | 5 | Seconds passed to Eldarica per query |
+| `lithium.horn.cache` | true | Read and record proven candidates under `.lake` |
 | `lithium.horn.refinements` | 2 | Maximum concrete tuples added before trying all constructors |
 | `lithium.horn.unroll` | 12 | Inox unfolding budget per query. Zero disables Inox for this tactic |
 | `lithium.horn.trace` | false | Print measures, clauses, candidates and feedback |
@@ -138,7 +174,9 @@ The encoder targets one non-indexed, non-mutual datatype, direct recursive child
 
 The solver supplies data only. The reader never elaborates solver text as Lean source. A timeout, an unknown result, a derivation of false in an abstract system, and an unsuccessful bounded search all leave the theorem unproved. The live examples printed only standard Lean axioms. [Offline tests](../../../LithiumTest/Horn.lean) exercise invalid and insufficient models, argument order, restoration after failure and the full branching fallback.
 
-## Background on Horn solvers
+## Historical comparison with external Horn solvers
+
+The following experiments predate the native solver. Eldarica and Z3 are needed only to reproduce the external comparisons below.
 
 Eldarica synthesizes interpretations for unknown relation symbols. In predicate abstraction with CEGAR, it checks whether an abstract derivation of `false` is feasible. When it is infeasible, interpolation can identify additional predicates at the relevant relation symbols. The affine prototype tests concrete inputs against a candidate and fits new coefficients. The Horn approach can instead refine the state being summarized and synthesize guarded relations, inequalities and disjunctions. [Eldarica tool paper](https://www.cs.utexas.edu/~hunt/FMCAD/FMCAD18/papers/paper48.pdf) · [Disjunctive interpolation](https://lara.epfl.ch/~kuncak/papers/RuemmerETAL13DisjunctiveInterpolantsHornClauseVerification.pdf)
 
@@ -174,7 +212,7 @@ lake env lean experiments/induction/horn/Replay.lean
 
 ## Where Inox fits
 
-The implementation uses Inox’s encoder as a reference for generating clauses in Lean. Inox remains the backend for `Lithium.Inox.findCounterexample`. The optional Horn provider communicates directly with Eldarica using SMT-LIB. This keeps the induction scheme, the mapping from relation arguments to Lean terms, refinement decisions and all proof obligations in Lean.
+The implementation uses Inox’s encoder as a reference for generating clauses in Lean. Inox remains the backend for `Lithium.Inox.findCounterexample`. The original Horn pilot communicated directly with Eldarica using SMT-LIB. The native solver operates on the Lean representation of the clauses. This keeps the induction scheme, the mapping from relation arguments to Lean terms, refinement decisions and all proof obligations in Lean.
 
 ### What the existing encoder does
 
