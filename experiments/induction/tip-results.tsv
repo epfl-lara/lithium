@@ -61,7 +61,7 @@ isaplanner/prop_01	open or unsupported	open or unsupported	-
 isaplanner/prop_02	open or unsupported	open or unsupported	-
 isaplanner/prop_03	open or unsupported	open or unsupported	-
 isaplanner/prop_04	open or unsupported	proof	induction vn <;> simp_all [v_3d__3d_, vcount] <;> omega
-isaplanner/prop_05	open or unsupported	open or unsupported	-
+isaplanner/prop_05	open or unsupported	proof	induction vx generalizing vn vxs <;> simp_all [v_3d__3d_, vcount] <;> omega
 isaplanner/prop_06	open or unsupported	proof	induction vn <;> simp_all [v_7c__2d_2_7c_, v_2b_2] <;> omega
 isaplanner/prop_07	open or unsupported	open or unsupported	-
 isaplanner/prop_08	open or unsupported	proof	induction vk <;> simp_all [v_7c__2d_2_7c_, v_2b_2] <;> omega
@@ -235,7 +235,7 @@ tip2015/bin_times_assoc	open or unsupported	open or unsupported	-
 tip2015/bin_times_comm	open or unsupported	open or unsupported	-
 tip2015/escape_Injective	open or unsupported	open or unsupported	-
 tip2015/escape_NoSpecial	open or unsupported	open or unsupported	-
-tip2015/fermat_last	open or unsupported	open or unsupported	-
+tip2015/fermat_last	open or unsupported	resource limit	-
 tip2015/int_add_assoc	open or unsupported	open or unsupported	-
 tip2015/int_add_comm	open or unsupported	open or unsupported	-
 tip2015/int_add_ident_left	open or unsupported	proof	induction vx <;> simp_all [vzero2, vplus2, v_7c__2d_2_7c_, vplus] <;> omega

@@ -34,9 +34,11 @@ saving it. The [results and proof scripts](../../experiments/induction/tip-resul
 record all 408 definition-based cases, including 52 from the false family.
 The 152 equation-based cases were excluded from this comparison.
 
-Of 54 independently replayed proofs, 10 used simplification and 44 used
-induction with simplification and arithmetic. Another 353 cases were open
-or unsupported and `tip2015/nat_pow_le_factorial` hit a resource limit.
+Of 55 independently replayed proofs, 10 used simplification and 45 used
+induction. Generalizing the other inputs added `isaplanner/prop_05` to the
+54 earlier proofs. Another 351 cases were open or unsupported.
+`tip2015/nat_pow_le_factorial` and `tip2015/fermat_last` hit resource limits.
+The latter had been open before the extra search.
 No false-family case produced a proof. Horn search alone solved
 `prod/lemma_03` and `tip2015/bin_s`. Structural induction also solved both.
 Thus these runs show no additional unaided TIP coverage from Horn search.

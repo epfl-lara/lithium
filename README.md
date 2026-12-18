@@ -4,6 +4,7 @@ Lean 4 tools for finding counterexamples and proving inductive properties.
 
 - Use `import Lithium` for counterexample search with [Inox](https://github.com/epfl-lara/inox), including the [bounded API](#bounded-counterexample-api).
 - Use `import Lithium.Horn` for [inductive proofs with joint numeric invariants](#inductive-proofs-with-lithium_horn).
+- Use `import Lithium.Discover` for [proof suggestions](#finding-a-proof-with-lithium) and [compiler correctness and tree benchmarks](LithiumBench/Bolts/README.md).
 
 ## `inox?`: counterexamples for Lean goals
 
@@ -184,10 +185,16 @@ optional Waterfall replay. Run `lake build LithiumTest.Horn` for offline tests.
 
 ### Finding a proof with `lithium?`
 
-Import `Lithium.Discover` and replace the tactic in `fuelCap` above with
+After `import Lithium.Discover`, try bare `lithium?` to infer recursive
+definitions from the goal and local predicates. To choose the simplification
+rules yourself, use `lithium? [rules]`. The [Bolts examples](LithiumBench/Bolts/README.md)
+show how to run and replay both forms. They include automatic generalization
+of accumulators and a rule for discovering a stack machine specification.
+
+For example, replace the tactic in `fuelCap` above with
 `lithium? [fuel]`. After parameters are introduced, this tries simplification,
-then induction on each visible input with simplification and `omega`, then
-joint invariant search. Include proved helper lemmas in the same list.
+then induction with fixed or generalized parameters, then joint invariant
+search. Include proved helper lemmas in the same list.
 Use `lithium_horn? n [fuel]` to request invariant search directly.
 
 Accept the suggestion to keep the ordinary Lean proof in source control.

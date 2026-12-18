@@ -42,3 +42,7 @@ jobs:
           lake build LithiumBench.TIP.Prod02
           lake env lean -Dlithium.horn.cache=false -Dlithium.horn.unroll=0 experiments/induction/horn/Suggest.lean
           python3 experiments/induction/horn/check_suggestions.py
+
+      - name: Discover and replay Bolts proofs with Lean alone
+        if: steps.package.outputs.found == 'true'
+        run: python3 LithiumBench/Bolts/replay.py

@@ -96,7 +96,9 @@ def run(name, mode, timeout, depth, effort, definitions, proofs):
         except subprocess.TimeoutExpired:
             return name, mode, "process timeout", ""
     if result.returncode:
-        if mode == "waterfall" and "waterfall exhausted" in result.stdout:
+        if "object file" in result.stdout and "does not exist" in result.stdout:
+            status = "missing import"
+        elif mode == "waterfall" and "waterfall exhausted" in result.stdout:
             status = "open"
         elif "ambient resource limit" in result.stdout or "maximum number of heartbeats" in result.stdout:
             status = "resource limit"
