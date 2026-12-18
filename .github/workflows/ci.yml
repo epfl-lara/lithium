@@ -31,3 +31,7 @@ jobs:
       # runs `lake build`, and `lake test` when the package has a test driver.
       - uses: leanprover/lean-action@v1
         if: steps.package.outputs.found == 'true'
+
+      - name: Check benchmarks and replay Horn models offline
+        if: steps.package.outputs.found == 'true'
+        run: lake build LithiumBench.Probe LithiumTest.Horn

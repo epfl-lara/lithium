@@ -299,11 +299,15 @@ partial def transProj (_s : Name) (i : Nat) (x : Expr) : M SExp := do
   return sapp f.tipName [← transExpr x]
 
 partial def transCases (n : Name) (args : Array Expr) : M SExp := do
-  let indName := n.getPrefix
+  -- Lean compiles wildcard alternatives to sparse cases combinators.
+  -- Preserve their branch order and expand the fallback only for omitted
+  -- constructors, before unfolding can expose the dependent recursor.
+  let sparse ← getSparseCasesOnInfo n
+  let indName := (sparse.map (·.indName)).getD n.getPrefix
   let iv ← getConstInfoInduct indName
   let nminors := iv.numCtors
   let majorIdx := iv.numParams + 1 + iv.numIndices
-  let arity := majorIdx + 1 + nminors
+  let arity := (sparse.map (·.arity)).getD (majorIdx + 1 + nminors)
   if args.size < arity then throwError "inox?: partially applied {n}"
   let major := args[majorIdx]!
   let minors := args[majorIdx + 1:arity].toArray
@@ -311,8 +315,19 @@ partial def transCases (n : Name) (args : Array Expr) : M SExp := do
   let m ← transExpr major
   -- the body of minor `i` with its fields bound
   let withMinor {α} (i : Nat) (k : Array Expr → Expr → M α) : M α := do
-    let minor := minors[i]!
-    let nfields := (← getConstInfoCtor iv.ctors[i]!).numFields
+    let ctor := iv.ctors[i]!
+    let nfields := (← getConstInfoCtor ctor).numFields
+    let idx := match sparse with
+      | none => some i
+      | some info => info.insterestingCtors.idxOf? ctor
+    let some j := idx | do
+      let ty ← whnfR (← inferType major)
+      let fn := mkAppN (mkConst ctor ty.getAppFn.constLevels!) args[:iv.numParams]
+      let fallback := minors.back!
+      return ← forallBoundedTelescope (← inferType fn) nfields fun xs _ => do
+        forallBoundedTelescope (← inferType fallback) (some 1) fun proof _ =>
+          k xs (mkAppN fallback (proof ++ extra)).headBeta
+    let minor := minors[j]!
     forallBoundedTelescope (← inferType minor) (some nfields) fun xs _ =>
       k xs (mkAppN minor (xs ++ extra)).headBeta
   if indName == ``Nat then
@@ -549,7 +564,8 @@ partial def transGeneric (e : Expr) (n : Name) (lvls : List Level) (args : Array
   if ← isMatcher n then
     let v ← instantiateValueLevelParams (← getConstInfo n) lvls
     return ← transExpr (v.beta args)
-  if isCasesOnRecursor (← getEnv) n then return ← transCases n args
+  if isCasesOnRecursor (← getEnv) n || (← getSparseCasesOnInfo n).isSome then
+    return ← transCases n args
   match ← getConstInfo n with
   | .ctorInfo c => transCtor e c args
   | _ =>
@@ -628,18 +644,25 @@ partial def fromModel (ty : Expr) (v : SExp) (env : List (String × Expr) := [])
 
 /-! ## Running Inox -/
 
-def runInox (script : String) : MetaM (String × String) := do
+def runInox (script : String) (maxUnroll : Option Nat := none) : MetaM (String × String) := do
   let opts ← getOptions
   let cmd := (inox.cmd.get opts).splitOn " " |>.filter (· ≠ "")
   let extra := (inox.args.get opts).splitOn " " |>.filter (· ≠ "")
+  let extra := match maxUnroll with
+    | none => extra
+    | some depth =>
+      (extra.filter fun arg => arg != "--unroll-bound" && !arg.startsWith "--unroll-bound=") ++
+        [s!"--unroll-bound={depth}"]
   let (h, path) ← IO.FS.createTempFile
-  h.putStr script
-  h.flush
   let args := cmd.tail ++ extra ++
     [s!"--timeout={inox.timeout.get opts}", "--model-format=smtlib", path.toString]
-  let out ← IO.Process.output { cmd := cmd.headD "inox", args := args.toArray }
-  IO.FS.removeFile path
-  return (out.stdout, out.stderr)
+  try
+    h.putStr script
+    h.flush
+    let out ← IO.Process.output { cmd := cmd.headD "inox", args := args.toArray }
+    return (out.stdout, out.stderr)
+  finally
+    IO.FS.removeFile path
 
 /-- Parse Inox's machine-readable answer: `sat` followed by a
 `((x v) ...)` model, `unsat`, or `unknown`. -/
@@ -709,13 +732,21 @@ partial def introAll (p : Expr) (vars hyps : Array Expr)
       else introAll (b.instantiate1 x) (vars.push x) hyps k
   | _ => k vars hyps p
 
-def inoxCheck (g : MVarId) : MetaM Unit := g.withContext do
+inductive CounterexampleResult where
+  /-- Values in the order of the data binders after type specialization. -/
+  | confirmed (values : Array Expr)
+  | unconfirmed
+  | noModel
+  | unknown
+
+private def search (g : MVarId) (maxUnroll : Option Nat) (report : Bool) :
+    MetaM CounterexampleResult := g.withContext do
   let target ← instantiateMVars (← g.getType)
   let lctx ← getLCtx
   let fvars := lctx.getFVars.filter fun x => !(lctx.get! x.fvarId!).isImplementationDetail
   let closed ← mkForallFVars fvars target
   let opts ← getOptions
-  let act : M (Option MessageData) := introAll closed #[] #[] fun vars hyps goal => do
+  let act : M (CounterexampleResult × Option MessageData) := introAll closed #[] #[] fun vars hyps goal => do
     let mut consts := #[]
     for x in vars do
       let ty ← inferType x
@@ -757,7 +788,7 @@ def inoxCheck (g : MVarId) : MetaM Unit := g.withContext do
       let full := script ++ blocked |>.push (.list [.atom "check-sat"])
       let text := "\n".intercalate (full.toList.map toString) ++ "\n"
       if inox.trace.get opts then logInfo m!"TIP problem:\n{text}"
-      let (out, err) ← runInox text
+      let (out, err) ← runInox text maxUnroll
       if inox.trace.get opts then logInfo m!"Inox output:\n{out}\n{err}"
       let (ans, model) ← match parseAnswer out with
         | .ok r => pure r
@@ -766,16 +797,18 @@ def inoxCheck (g : MVarId) : MetaM Unit := g.withContext do
         m!"\nRejected models:\n" ++ MessageData.joinSep rejected.toList "\n"
       match ans with
       | "unsat" =>
-        if rejected.isEmpty then
-          logInfo (m!"Inox found no counterexample: the goal holds, assuming the translation is faithful" ++
-            (if dropped.isEmpty then m!"" else m!" (some hypotheses were dropped, so this is only a hint)") ++
-            "." ++ notesMsg)
-        else
-          logInfo (m!"Inox found no counterexample that satisfies the dropped hypotheses." ++ rejMsg ++ notesMsg)
-        return none
+        if report then
+          if rejected.isEmpty then
+            logInfo (m!"Inox found no counterexample: the goal holds, assuming the translation is faithful" ++
+              (if dropped.isEmpty then m!"" else m!" (some hypotheses were dropped, so this is only a hint)") ++
+              "." ++ notesMsg)
+          else
+            logInfo m!"Inox found no counterexample that satisfies the dropped hypotheses."
+        return (.noModel, none)
       | "unknown" =>
-        logWarning (m!"Inox found no counterexample within the timeout. The goal may need induction, which unrolling alone does not provide." ++ rejMsg ++ notesMsg)
-        return none
+        if report then
+          logWarning (m!"Inox found no counterexample within the timeout. The goal may need induction, which unrolling alone does not provide." ++ rejMsg ++ notesMsg)
+        return (.unknown, none)
       | _ => pure ()
       let mut vals := #[]
       let mut lines := #[]
@@ -810,15 +843,29 @@ def inoxCheck (g : MVarId) : MetaM Unit := g.withContext do
         else if !violated.isEmpty then
           m!"Not confirmed: the model violates {violatedPP}."
         else m!"Not checked: some propositions could not be evaluated."
-      return some (m!"Inox found a counterexample:\n" ++ modelMsg ++ "\n" ++ status ++ notesMsg)
-    logWarning (m!"inox?: every model Inox proposed violated a dropped hypothesis." ++
-      m!"\nRejected models:\n" ++ MessageData.joinSep rejected.toList "\n" ++ notesMsg)
-    return none
-  if let some msg ← act.run' {} then throwError msg
+      let result := if confirmed then .confirmed vals else .unconfirmed
+      let message := m!"Inox found a counterexample:\n" ++ modelMsg ++ "\n" ++ status ++ notesMsg
+      return (result, if report then some message else none)
+    if report then
+      logWarning (m!"inox?: every model Inox proposed violated a dropped hypothesis." ++
+        m!"\nRejected models:\n" ++ MessageData.joinSep rejected.toList "\n" ++ notesMsg)
+    return (.unconfirmed, none)
+  let (result, message) ← act.run' {}
+  if let some msg := message then throwError msg
+  return result
 where
   mkArbitrary (ty : Expr) : MetaM Expr := do
     let inst ← synthInstance (mkApp (mkConst ``Inhabited [← getLevel ty]) ty)
     return mkApp2 (mkConst ``Inhabited.default [← getLevel ty]) ty inst
+
+/-- Search for a counterexample using at most `maxUnroll` Inox unfolding steps.
+An unsuccessful bounded search supplies no Lean proof. Translation and solver
+errors propagate to the caller. -/
+def findCounterexample (goal : MVarId) (maxUnroll : Nat) : MetaM CounterexampleResult :=
+  search goal (some maxUnroll) false
+
+def inoxCheck (goal : MVarId) : MetaM Unit :=
+  discard <| search goal none true
 
 /-- `inox?` asks Inox for a counterexample to the goal. It fails with the
 counterexample (checked by evaluation) if it finds one, and otherwise leaves

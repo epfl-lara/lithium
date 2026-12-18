@@ -1,0 +1,7 @@
+(set-logic HORN)
+(declare-fun summary (Int Int) Bool)
+(assert (summary 0 1))
+(assert (forall ((e Int) (v Int)) (=> (summary e v) (summary (+ e 1) (+ v 2)))))
+(assert (forall ((e Int) (v Int))
+  (=> (and (summary e v) (not (= (<= v 101) (<= e 50)))) false)))
+(check-sat)

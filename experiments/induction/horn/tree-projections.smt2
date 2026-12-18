@@ -1,0 +1,13 @@
+(set-logic HORN)
+; Separate summaries forget that the two numbers came from the same tree.
+(declare-fun emitted (Int) Bool)
+(declare-fun visits (Int) Bool)
+(assert (emitted 0))
+(assert (visits 1))
+(assert (forall ((l Int) (r Int))
+  (=> (and (emitted l) (emitted r)) (emitted (+ l r 1)))))
+(assert (forall ((l Int) (r Int))
+  (=> (and (visits l) (visits r)) (visits (+ l r 1)))))
+(assert (forall ((e Int) (v Int))
+  (=> (and (emitted e) (visits v) (not (= (<= v 101) (<= e 50)))) false)))
+(check-sat)

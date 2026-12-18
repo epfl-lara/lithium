@@ -1,0 +1,10 @@
+(set-logic HORN)
+(declare-fun summary (Int Int) Bool)
+; Arguments are emitted entries and recursive visits, including empty subtrees.
+(assert (summary 0 1))
+(assert (forall ((el Int) (vl Int) (er Int) (vr Int))
+  (=> (and (summary el vl) (summary er vr))
+      (summary (+ el er 1) (+ vl vr 1)))))
+(assert (forall ((e Int) (v Int))
+  (=> (and (summary e v) (not (= (<= v 100) (<= e 50)))) false)))
+(check-sat)
