@@ -22,6 +22,8 @@ def check(directory, source):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
+        # Elan resolves the toolchain from the subprocess working directory.
+        (directory / "lean-toolchain").write_bytes((ROOT / "lean-toolchain").read_bytes())
         (directory / ".lake").mkdir()
         src = EXAMPLE.read_text().replace("lithium_horn ", "lithium_horn? ")
         src = src.replace("namespace HornExamples",
