@@ -38,7 +38,7 @@ example (t : Tree) (x : Int) : (t.insert x).size = t.size + 1 := by
 
 ### Requirements
 
-- Lean 4.35.0 (core only, no Mathlib).
+- Lean 4.37.0 (core only, no Mathlib).
 - An `inox` executable that supports `--model-format=smtlib`, and `z3` on the
   `PATH`. The Scala Native build of Inox (`cd native && sbt nativeLink` in the
   Inox repository) answers in tens of milliseconds; the JVM build works too
@@ -109,8 +109,8 @@ goal is left open.
 ### Tests
 
 `LithiumTest/` holds examples covering the fragment: a wrong binary search
-tree specification, list append, reverse, `take` and `drop`, `map` with an
-unknown function, a polymorphic goal, `Nat` sums and truncated subtraction,
+tree specification, list append, reverse, `take` and `drop`,
+a polymorphic goal, `Nat` sums and truncated subtraction,
 Euclidean `/` and `%`, structures and `Option`, well-founded recursion, a
 nested inductive with mutual recursion, and a dropped hypothesis. Each one
 states whether a confirmed counterexample is expected. Run them with an

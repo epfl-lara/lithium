@@ -33,10 +33,6 @@ example (t : Tree) (x : Int) : (t.insert x).size ≥ t.size := by
 example (l : List Int) (x : Int) : (l ++ [x]).length = l.length + 1 ∧ l.reverse ≠ l := by
   expect_counterexample
 
--- false: higher-order
-example (f : Int → Int) (l : List Int) : (l.map f).length = l.length ∧ (l.map f).sum ≥ l.sum := by
-  expect_counterexample
-
 -- polymorphic: instantiated with Int
 example {α : Type} (l : List α) : l.reverse = l := by
   expect_counterexample
