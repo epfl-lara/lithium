@@ -11,10 +11,34 @@ From the repository root, regenerate with the pinned checkout and check all modu
 ```sh
 python3 experiments/induction/corpus.py /path/to/tip-benchmarks
 find LithiumBench/TIP -name '*.lean' -print0 | xargs -0 -n1 -P4 lean
-lake build LithiumBench.Probe Lithium.Horn LithiumBench.TIP.Prod02
+lake build LithiumBench.Probe Lithium.Discover LithiumBench.TIP.Prod02
 python3 experiments/induction/run.py --tip definitions false/productive_use_of_failure_drop_idem
 python3 experiments/induction/run.py --tip definitions --mode horn --logs /tmp/horn-results prod/prop_01
 lake env lean experiments/induction/horn/Suggest.lean
 ```
 
 The runner accepts `--tip definitions`, `--tip equations` or `--tip all`. Omit case names to run the selected group. Each attempt runs separately. Horn mode tries data binders with the local definitions as simplification rules. Failures can reflect unsupported inputs, missing lemmas or resource limits. For example, the guided [suggestion example](../../experiments/induction/horn/Suggest.lean) adds a proved successor lemma for the addition in prod/prop_01. The original 26-case pilot is a separate sample with overlapping problems. Its two OEIS cases are opt-in by name.
+
+## Lean proof discovery
+
+After the build above, run the two searches independently.
+
+```sh
+python3 experiments/induction/run.py --tip definitions --mode discover --depth 0 --jobs 5 --proofs .lake/tip-discovery/proofs
+python3 experiments/induction/run.py --tip definitions --mode horn --depth 0 --jobs 5
+```
+
+Both runs disable the invariant cache and bounded Inox feedback. The first
+also extracts each suggestion and compiles a standalone Lean file before
+saving it. The [results and proof scripts](../../experiments/induction/tip-results.tsv)
+record all 408 definition-based cases, including 52 from the false family.
+The 152 equation-based cases were excluded from this comparison.
+
+Of 54 independently replayed proofs, 10 used simplification and 44 used
+induction with simplification and arithmetic. Another 353 cases were open
+or unsupported and `tip2015/nat_pow_le_factorial` hit a resource limit.
+No false-family case produced a proof. Horn search alone solved
+`prod/lemma_03` and `tip2015/bin_s`. Structural induction also solved both.
+Thus these runs show no additional unaided TIP coverage from Horn search.
+The [guided example](../../experiments/induction/horn/Suggest.lean) shows
+how adding a proved rewrite lemma lets the solver handle another goal.

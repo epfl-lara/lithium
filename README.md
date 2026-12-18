@@ -165,17 +165,34 @@ def fuel : Nat → Nat
   | n+1 => fuel n + 2
 
 theorem fuelCap (n : Nat) : fuel n ≤ 17 ↔ n ≤ 7 := by
-  lithium_horn n [fuel]
+  lithium_horn? n [fuel]
 ```
 
-Lean extracts recursive equations and asks Eldarica for a relation between
+Lean extracts recursive equations and uses `omega` to check relations between
 `fuel n` and `n`. It proves the proposed invariant by induction and uses it to
 prove the bound. When a candidate fails, bounded Lithium can supply a
 counterexample for the next query. Use `set_option lithium.horn.unroll 0` to
 disable that feedback.
 
-Run `lake build Lithium.Horn` and install `eld` on PATH or set
-`ELDARICA_JAR` to an assembly containing Eldarica. The
+Run `lake build Lithium.Horn`. Horn search runs in Lean. The question mark
+offers a checked source proof you can accept in the editor. Both forms
+cache successful predicates in `.lake/lithium-horn/` and recheck them on use.
+See the [560 TIP problems](LithiumBench/TIP/README.md) for the expanded suite. The
 [guide and examples](experiments/induction/horn/README.md) cover tree
 traversals, guards, auxiliary measures, counterexample refinement and
 optional Waterfall replay. Run `lake build LithiumTest.Horn` for offline tests.
+
+### Finding a proof with `lithium?`
+
+Import `Lithium.Discover` and replace the tactic in `fuelCap` above with
+`lithium? [fuel]`. After parameters are introduced, this tries simplification,
+then induction on each visible input with simplification and `omega`, then
+joint invariant search. Include proved helper lemmas in the same list.
+Use `lithium_horn? n [fuel]` to request invariant search directly.
+
+Accept the suggestion to keep the ordinary Lean proof in source control.
+For an invariant proof, the suggestion includes the invariant statement,
+its induction proof and the final arithmetic step. Rebuilding that source
+skips discovery even on a machine with an empty cache. The
+[benchmark runner](LithiumBench/TIP/README.md#lean-proof-discovery)
+can also save and independently compile suggestions in bulk.

@@ -1,0 +1,409 @@
+case	horn	discover	proof after expose_names
+false/graph_d5	open or unsupported	open or unsupported	-
+false/graph_d7	open or unsupported	open or unsupported	-
+false/graph_p11	open or unsupported	open or unsupported	-
+false/graph_p21	open or unsupported	open or unsupported	-
+false/graph_p31	open or unsupported	open or unsupported	-
+false/graph_p5	open or unsupported	open or unsupported	-
+false/graph_p7	open or unsupported	open or unsupported	-
+false/graph_p9	open or unsupported	open or unsupported	-
+false/graph_t3	open or unsupported	open or unsupported	-
+false/graph_t5	open or unsupported	open or unsupported	-
+false/graph_tp5	open or unsupported	open or unsupported	-
+false/mergesort_merge_comm	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_drop_idem	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_drop_inj1	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_drop_inj2	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_drop_invol	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_len_bs	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_rot_bogus	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_rot_inj0	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_rot_inj0'	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_rot_uhhhw1	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_rot_uhhhw2	open or unsupported	open or unsupported	-
+false/productive_use_of_failure_union_comm	open or unsupported	open or unsupported	-
+false/queue1_QueueL	open or unsupported	open or unsupported	-
+false/queue1_QueueR	open or unsupported	open or unsupported	-
+false/queue2_QueueL	open or unsupported	open or unsupported	-
+false/queue2_QueueR	open or unsupported	open or unsupported	-
+false/queue3_QueueL	open or unsupported	open or unsupported	-
+false/queue3_QueueR	open or unsupported	open or unsupported	-
+false/regexp_bad_assoc	open or unsupported	open or unsupported	-
+false/regexp_deluxe_Conj	open or unsupported	open or unsupported	-
+false/regexp_deluxe_Conj'	open or unsupported	open or unsupported	-
+false/regexp_deluxe_bad_assoc	open or unsupported	open or unsupported	-
+false/regexp_deluxe_koen	open or unsupported	open or unsupported	-
+false/regexp_deluxe_switcheroo	open or unsupported	open or unsupported	-
+false/regexp_find1	open or unsupported	open or unsupported	-
+false/regexp_find2	open or unsupported	open or unsupported	-
+false/regexp_find3	open or unsupported	open or unsupported	-
+false/regexp_find4	open or unsupported	open or unsupported	-
+false/regexp_find5	open or unsupported	open or unsupported	-
+false/regexp_find6	open or unsupported	open or unsupported	-
+false/regexp_find7	open or unsupported	open or unsupported	-
+false/regexp_kfind1	open or unsupported	open or unsupported	-
+false/regexp_kfind2	open or unsupported	open or unsupported	-
+false/regexp_kfind3	open or unsupported	open or unsupported	-
+false/regexp_kfind4	open or unsupported	open or unsupported	-
+false/regexp_kfind5	open or unsupported	open or unsupported	-
+false/regexp_kfind6	open or unsupported	open or unsupported	-
+false/regexp_kfind7	open or unsupported	open or unsupported	-
+false/regexp_koen	open or unsupported	open or unsupported	-
+false/regexp_koen_easy	open or unsupported	open or unsupported	-
+false/regexp_same	open or unsupported	open or unsupported	-
+false/regexp_switcheroo	open or unsupported	open or unsupported	-
+grammars/packrat_unambigPackrat	open or unsupported	open or unsupported	-
+grammars/simp_expr_unambig1	open or unsupported	open or unsupported	-
+grammars/simp_expr_unambig2	open or unsupported	open or unsupported	-
+grammars/simp_expr_unambig3	open or unsupported	open or unsupported	-
+grammars/simp_expr_unambig5	open or unsupported	open or unsupported	-
+isaplanner/prop_01	open or unsupported	open or unsupported	-
+isaplanner/prop_02	open or unsupported	open or unsupported	-
+isaplanner/prop_03	open or unsupported	open or unsupported	-
+isaplanner/prop_04	open or unsupported	proof	induction vn <;> simp_all [v_3d__3d_, vcount] <;> omega
+isaplanner/prop_05	open or unsupported	open or unsupported	-
+isaplanner/prop_06	open or unsupported	proof	induction vn <;> simp_all [v_7c__2d_2_7c_, v_2b_2] <;> omega
+isaplanner/prop_07	open or unsupported	open or unsupported	-
+isaplanner/prop_08	open or unsupported	proof	induction vk <;> simp_all [v_7c__2d_2_7c_, v_2b_2] <;> omega
+isaplanner/prop_09	open or unsupported	open or unsupported	-
+isaplanner/prop_10	open or unsupported	proof	induction vm <;> simp_all [v_7c__2d_2_7c_] <;> omega
+isaplanner/prop_11	open or unsupported	proof	simp_all [vdrop]
+isaplanner/prop_12	open or unsupported	open or unsupported	-
+isaplanner/prop_13	open or unsupported	proof	simp_all [vdrop]
+isaplanner/prop_14	open or unsupported	open or unsupported	-
+isaplanner/prop_15	open or unsupported	open or unsupported	-
+isaplanner/prop_16	open or unsupported	proof	simp_all [vlast]
+isaplanner/prop_17	open or unsupported	proof	induction vn <;> simp_all [v_3d__3d_, v_3c__3d_2] <;> omega
+isaplanner/prop_18	open or unsupported	proof	induction vi <;> simp_all [v_3c_2, v_2b_2] <;> omega
+isaplanner/prop_19	open or unsupported	open or unsupported	-
+isaplanner/prop_20	open or unsupported	open or unsupported	-
+isaplanner/prop_21	open or unsupported	proof	induction vn <;> simp_all [v_3c__3d_2, v_2b_2] <;> omega
+isaplanner/prop_22	open or unsupported	open or unsupported	-
+isaplanner/prop_23	open or unsupported	open or unsupported	-
+isaplanner/prop_24	open or unsupported	open or unsupported	-
+isaplanner/prop_25	open or unsupported	open or unsupported	-
+isaplanner/prop_26	open or unsupported	open or unsupported	-
+isaplanner/prop_27	open or unsupported	proof	induction vxs <;> simp_all [v_3d__3d_, velem, v_2b__2b_] <;> omega
+isaplanner/prop_28	open or unsupported	open or unsupported	-
+isaplanner/prop_29	open or unsupported	open or unsupported	-
+isaplanner/prop_30	open or unsupported	open or unsupported	-
+isaplanner/prop_31	open or unsupported	open or unsupported	-
+isaplanner/prop_32	open or unsupported	open or unsupported	-
+isaplanner/prop_33	open or unsupported	open or unsupported	-
+isaplanner/prop_34	open or unsupported	open or unsupported	-
+isaplanner/prop_35	open or unsupported	proof	induction vxs <;> simp_all [vdropWhile] <;> omega
+isaplanner/prop_36	open or unsupported	proof	induction vxs <;> simp_all [vtakeWhile] <;> omega
+isaplanner/prop_37	open or unsupported	open or unsupported	-
+isaplanner/prop_38	open or unsupported	open or unsupported	-
+isaplanner/prop_39	open or unsupported	open or unsupported	-
+isaplanner/prop_40	open or unsupported	proof	simp_all [vtake]
+isaplanner/prop_41	open or unsupported	open or unsupported	-
+isaplanner/prop_42	open or unsupported	proof	simp_all [vtake]
+isaplanner/prop_43	open or unsupported	open or unsupported	-
+isaplanner/prop_44	open or unsupported	proof	simp_all [vzip, vzipConcat]
+isaplanner/prop_45	open or unsupported	proof	simp_all [vzip]
+isaplanner/prop_46	open or unsupported	proof	simp_all [vzip]
+isaplanner/prop_47	open or unsupported	open or unsupported	-
+isaplanner/prop_48	open or unsupported	open or unsupported	-
+isaplanner/prop_49	open or unsupported	open or unsupported	-
+isaplanner/prop_50	open or unsupported	open or unsupported	-
+isaplanner/prop_51	open or unsupported	open or unsupported	-
+isaplanner/prop_52	open or unsupported	open or unsupported	-
+isaplanner/prop_53	open or unsupported	open or unsupported	-
+isaplanner/prop_54	open or unsupported	open or unsupported	-
+isaplanner/prop_55	open or unsupported	open or unsupported	-
+isaplanner/prop_56	open or unsupported	open or unsupported	-
+isaplanner/prop_57	open or unsupported	open or unsupported	-
+isaplanner/prop_58	open or unsupported	open or unsupported	-
+isaplanner/prop_59	open or unsupported	open or unsupported	-
+isaplanner/prop_60	open or unsupported	open or unsupported	-
+isaplanner/prop_61	open or unsupported	open or unsupported	-
+isaplanner/prop_62	open or unsupported	proof	induction vxs <;> simp_all [vlast] <;> omega
+isaplanner/prop_63	open or unsupported	open or unsupported	-
+isaplanner/prop_64	open or unsupported	open or unsupported	-
+isaplanner/prop_65	open or unsupported	open or unsupported	-
+isaplanner/prop_66	open or unsupported	open or unsupported	-
+isaplanner/prop_67	open or unsupported	open or unsupported	-
+isaplanner/prop_68	open or unsupported	open or unsupported	-
+isaplanner/prop_69	open or unsupported	open or unsupported	-
+isaplanner/prop_70	open or unsupported	open or unsupported	-
+isaplanner/prop_71	open or unsupported	open or unsupported	-
+isaplanner/prop_72	open or unsupported	open or unsupported	-
+isaplanner/prop_73	open or unsupported	open or unsupported	-
+isaplanner/prop_74	open or unsupported	open or unsupported	-
+isaplanner/prop_75	open or unsupported	open or unsupported	-
+isaplanner/prop_76	open or unsupported	proof	induction vxs <;> simp_all [v_3d__3d_, vcount, v_2b__2b_] <;> omega
+isaplanner/prop_77	open or unsupported	open or unsupported	-
+isaplanner/prop_78	open or unsupported	open or unsupported	-
+isaplanner/prop_79	open or unsupported	open or unsupported	-
+isaplanner/prop_80	open or unsupported	open or unsupported	-
+isaplanner/prop_81	open or unsupported	open or unsupported	-
+isaplanner/prop_82	open or unsupported	open or unsupported	-
+isaplanner/prop_83	open or unsupported	open or unsupported	-
+isaplanner/prop_84	open or unsupported	open or unsupported	-
+isaplanner/prop_85	open or unsupported	open or unsupported	-
+isaplanner/prop_86	open or unsupported	open or unsupported	-
+prod/lemma_01	open or unsupported	proof	induction vx <;> simp_all [v_2b_2] <;> omega
+prod/lemma_02	open or unsupported	proof	induction vxs <;> simp_all [vlength, v_2b__2b_] <;> omega
+prod/lemma_03	proof	proof	induction vxs <;> simp_all [vlength, v_2b__2b_] <;> omega
+prod/lemma_04	open or unsupported	open or unsupported	-
+prod/lemma_05	open or unsupported	proof	induction vw <;> simp_all [vdrop] <;> omega
+prod/lemma_06	open or unsupported	open or unsupported	-
+prod/lemma_07	open or unsupported	open or unsupported	-
+prod/lemma_08	open or unsupported	proof	induction vx <;> simp_all [v_2b__2b_, vrev] <;> omega
+prod/lemma_09	open or unsupported	open or unsupported	-
+prod/lemma_10	open or unsupported	proof	induction vx <;> simp_all [v_2b__2b_, vrev] <;> omega
+prod/lemma_11	open or unsupported	proof	induction vx <;> simp_all [v_2b__2b_] <;> omega
+prod/lemma_12	open or unsupported	open or unsupported	-
+prod/lemma_13	open or unsupported	proof	induction vx <;> simp_all [v_2b__2b_] <;> omega
+prod/lemma_14	open or unsupported	open or unsupported	-
+prod/lemma_15	open or unsupported	proof	induction vw <;> simp_all [vlength, v_2b__2b_] <;> omega
+prod/lemma_16	open or unsupported	open or unsupported	-
+prod/lemma_17	open or unsupported	proof	induction vx <;> simp_all [v_2b_2] <;> omega
+prod/lemma_18	open or unsupported	open or unsupported	-
+prod/lemma_19	open or unsupported	open or unsupported	-
+prod/lemma_20	open or unsupported	open or unsupported	-
+prod/lemma_21	open or unsupported	open or unsupported	-
+prod/lemma_22	open or unsupported	proof	induction vxs <;> simp_all [v_2b__2b_] <;> omega
+prod/lemma_23	open or unsupported	open or unsupported	-
+prod/lemma_24	open or unsupported	proof	induction vx <;> simp_all [v_2b_2] <;> omega
+prod/prop_01	open or unsupported	open or unsupported	-
+prod/prop_02	open or unsupported	open or unsupported	-
+prod/prop_03	open or unsupported	open or unsupported	-
+prod/prop_04	open or unsupported	open or unsupported	-
+prod/prop_05	open or unsupported	open or unsupported	-
+prod/prop_06	open or unsupported	open or unsupported	-
+prod/prop_07	open or unsupported	open or unsupported	-
+prod/prop_08	open or unsupported	open or unsupported	-
+prod/prop_09	open or unsupported	open or unsupported	-
+prod/prop_10	open or unsupported	open or unsupported	-
+prod/prop_11	open or unsupported	open or unsupported	-
+prod/prop_12	open or unsupported	open or unsupported	-
+prod/prop_13	open or unsupported	open or unsupported	-
+prod/prop_14	open or unsupported	open or unsupported	-
+prod/prop_15	open or unsupported	open or unsupported	-
+prod/prop_16	open or unsupported	open or unsupported	-
+prod/prop_17	open or unsupported	open or unsupported	-
+prod/prop_18	open or unsupported	open or unsupported	-
+prod/prop_19	open or unsupported	open or unsupported	-
+prod/prop_20	open or unsupported	open or unsupported	-
+prod/prop_21	open or unsupported	open or unsupported	-
+prod/prop_22	open or unsupported	open or unsupported	-
+prod/prop_23	open or unsupported	open or unsupported	-
+prod/prop_24	open or unsupported	open or unsupported	-
+prod/prop_25	open or unsupported	open or unsupported	-
+prod/prop_26	open or unsupported	open or unsupported	-
+prod/prop_27	open or unsupported	open or unsupported	-
+prod/prop_28	open or unsupported	open or unsupported	-
+prod/prop_29	open or unsupported	open or unsupported	-
+prod/prop_30	open or unsupported	open or unsupported	-
+prod/prop_31	open or unsupported	open or unsupported	-
+prod/prop_32	open or unsupported	open or unsupported	-
+prod/prop_33	open or unsupported	open or unsupported	-
+prod/prop_34	open or unsupported	open or unsupported	-
+prod/prop_35	open or unsupported	open or unsupported	-
+prod/prop_36	open or unsupported	open or unsupported	-
+prod/prop_37	open or unsupported	proof	induction vy <;> simp_all [vbarbar, v_3d__3d_, velem, v_2b__2b_] <;> omega
+prod/prop_38	open or unsupported	open or unsupported	-
+prod/prop_39	open or unsupported	open or unsupported	-
+prod/prop_40	open or unsupported	proof	induction vx <;> simp_all [vbarbar, v_3d__3d_, velem, vunion, v_26__26_, vsubset] <;> omega
+prod/prop_41	open or unsupported	proof	induction vx <;> simp_all [vbarbar, v_3d__3d_, velem, vintersect, v_26__26_, vsubset] <;> omega
+prod/prop_42	open or unsupported	open or unsupported	-
+prod/prop_43	open or unsupported	open or unsupported	-
+prod/prop_44	open or unsupported	open or unsupported	-
+prod/prop_45	open or unsupported	open or unsupported	-
+prod/prop_46	open or unsupported	open or unsupported	-
+prod/prop_47	open or unsupported	open or unsupported	-
+prod/prop_48	open or unsupported	open or unsupported	-
+prod/prop_49	open or unsupported	open or unsupported	-
+prod/prop_50	open or unsupported	open or unsupported	-
+tip2015/bin_distrib	open or unsupported	open or unsupported	-
+tip2015/bin_nat_distrib	open or unsupported	open or unsupported	-
+tip2015/bin_nat_plus	open or unsupported	open or unsupported	-
+tip2015/bin_nat_plus_assoc	open or unsupported	open or unsupported	-
+tip2015/bin_nat_plus_comm	open or unsupported	open or unsupported	-
+tip2015/bin_nat_s	open or unsupported	open or unsupported	-
+tip2015/bin_nat_times	open or unsupported	open or unsupported	-
+tip2015/bin_nat_times_assoc	open or unsupported	open or unsupported	-
+tip2015/bin_nat_times_comm	open or unsupported	open or unsupported	-
+tip2015/bin_plus	open or unsupported	open or unsupported	-
+tip2015/bin_plus_assoc	open or unsupported	open or unsupported	-
+tip2015/bin_plus_comm	open or unsupported	open or unsupported	-
+tip2015/bin_s	proof	proof	induction vn <;> simp_all [vtoNat, vs] <;> omega
+tip2015/bin_times	open or unsupported	open or unsupported	-
+tip2015/bin_times_assoc	open or unsupported	open or unsupported	-
+tip2015/bin_times_comm	open or unsupported	open or unsupported	-
+tip2015/escape_Injective	open or unsupported	open or unsupported	-
+tip2015/escape_NoSpecial	open or unsupported	open or unsupported	-
+tip2015/fermat_last	open or unsupported	open or unsupported	-
+tip2015/int_add_assoc	open or unsupported	open or unsupported	-
+tip2015/int_add_comm	open or unsupported	open or unsupported	-
+tip2015/int_add_ident_left	open or unsupported	proof	induction vx <;> simp_all [vzero2, vplus2, v_7c__2d_2_7c_, vplus] <;> omega
+tip2015/int_add_ident_right	open or unsupported	proof	induction vx <;> simp_all [vzero2, vplus2, v_7c__2d_2_7c_, vplus] <;> omega
+tip2015/int_add_inv_left	open or unsupported	open or unsupported	-
+tip2015/int_add_inv_right	open or unsupported	open or unsupported	-
+tip2015/int_left_distrib	open or unsupported	open or unsupported	-
+tip2015/int_mul_assoc	open or unsupported	open or unsupported	-
+tip2015/int_mul_comm	open or unsupported	open or unsupported	-
+tip2015/int_mul_ident_left	open or unsupported	proof	induction vx <;> simp_all [vtoInteger, vsign, vplus, vtimes2, vopposite, vtimesSign, vone, vabsVal, vtimes] <;> omega
+tip2015/int_mul_ident_right	open or unsupported	proof	induction vx <;> simp_all [vtoInteger, vsign, vplus, vtimes2, vopposite, vtimesSign, vone, vabsVal, vtimes] <;> omega
+tip2015/int_right_distrib	open or unsupported	open or unsupported	-
+tip2015/list_Interleave	open or unsupported	proof	induction vxs <;> simp_all [vinterleave, vevens, vodds] <;> omega
+tip2015/list_PairEvens	open or unsupported	open or unsupported	-
+tip2015/list_PairOdds	open or unsupported	open or unsupported	-
+tip2015/list_PairUnpair	open or unsupported	open or unsupported	-
+tip2015/list_Select	open or unsupported	open or unsupported	-
+tip2015/list_SelectPermutations	open or unsupported	open or unsupported	-
+tip2015/list_SelectPermutations'	open or unsupported	open or unsupported	-
+tip2015/list_append_inj_1	open or unsupported	open or unsupported	-
+tip2015/list_append_inj_2	open or unsupported	open or unsupported	-
+tip2015/list_assoc	open or unsupported	open or unsupported	-
+tip2015/list_concat_map_bind	open or unsupported	proof	induction vxs <;> simp_all [vmap, v_2b__2b_, v_3e__3e__3d_, vconcat] <;> omega
+tip2015/list_deleteAll_count	open or unsupported	open or unsupported	-
+tip2015/list_elem	open or unsupported	open or unsupported	-
+tip2015/list_elem_map	open or unsupported	open or unsupported	-
+tip2015/list_nat_Interleave	open or unsupported	proof	induction vxs <;> simp_all [vinterleave, vevens, vodds] <;> omega
+tip2015/list_nat_PairEvens	open or unsupported	open or unsupported	-
+tip2015/list_nat_PairOdds	open or unsupported	open or unsupported	-
+tip2015/list_nat_PairUnpair	open or unsupported	open or unsupported	-
+tip2015/list_nat_Select	open or unsupported	open or unsupported	-
+tip2015/list_nat_SelectPermutations	open or unsupported	open or unsupported	-
+tip2015/list_nat_SelectPermutations'	open or unsupported	open or unsupported	-
+tip2015/list_nat_append_inj_1	open or unsupported	open or unsupported	-
+tip2015/list_nat_append_inj_2	open or unsupported	open or unsupported	-
+tip2015/list_nat_deleteAll_count	open or unsupported	open or unsupported	-
+tip2015/list_nat_elem	open or unsupported	open or unsupported	-
+tip2015/list_nat_elem_map	open or unsupported	open or unsupported	-
+tip2015/list_nat_perm_elem	open or unsupported	open or unsupported	-
+tip2015/list_nat_perm_refl	open or unsupported	proof	induction vxs <;> simp_all [velem, vdeleteBy, visPermutation] <;> omega
+tip2015/list_nat_perm_symm	open or unsupported	open or unsupported	-
+tip2015/list_nat_perm_trans	open or unsupported	open or unsupported	-
+tip2015/list_perm_elem	open or unsupported	open or unsupported	-
+tip2015/list_perm_refl	open or unsupported	proof	induction vxs <;> simp_all [velem, vdeleteBy, visPermutation] <;> omega
+tip2015/list_perm_symm	open or unsupported	open or unsupported	-
+tip2015/list_perm_trans	open or unsupported	open or unsupported	-
+tip2015/list_return_1	open or unsupported	open or unsupported	-
+tip2015/list_return_2	open or unsupported	proof	induction vxs <;> simp_all [vreturn, v_2b__2b_, v_3e__3e__3d_] <;> omega
+tip2015/list_weird_concat_map_bind	open or unsupported	open or unsupported	-
+tip2015/list_weird_is_normal	open or unsupported	open or unsupported	-
+tip2015/nat_acc_alt_mul_assoc	open or unsupported	open or unsupported	-
+tip2015/nat_acc_alt_mul_comm	open or unsupported	open or unsupported	-
+tip2015/nat_acc_alt_mul_same	open or unsupported	open or unsupported	-
+tip2015/nat_acc_plus_assoc	open or unsupported	open or unsupported	-
+tip2015/nat_acc_plus_comm	open or unsupported	open or unsupported	-
+tip2015/nat_acc_plus_same	open or unsupported	open or unsupported	-
+tip2015/nat_alt_mul_assoc	open or unsupported	open or unsupported	-
+tip2015/nat_alt_mul_comm	open or unsupported	open or unsupported	-
+tip2015/nat_alt_mul_same	open or unsupported	open or unsupported	-
+tip2015/nat_boring_ge_antisym	open or unsupported	open or unsupported	-
+tip2015/nat_boring_ge_reflexive	open or unsupported	proof	induction vx <;> simp_all [vleq, vgeq] <;> omega
+tip2015/nat_boring_ge_trans	open or unsupported	open or unsupported	-
+tip2015/nat_boring_gt_asymmetric	open or unsupported	open or unsupported	-
+tip2015/nat_boring_gt_irreflexive	open or unsupported	proof	induction vx <;> simp_all [vlt, vgt] <;> omega
+tip2015/nat_boring_gt_trans	open or unsupported	open or unsupported	-
+tip2015/nat_boring_max_min_abs	open or unsupported	open or unsupported	-
+tip2015/nat_boring_max_min_distrib	open or unsupported	open or unsupported	-
+tip2015/nat_boring_min_assoc	open or unsupported	open or unsupported	-
+tip2015/nat_boring_min_comm	open or unsupported	open or unsupported	-
+tip2015/nat_boring_min_idem	open or unsupported	proof	simp_all [vleq]
+tip2015/nat_le_antisym	open or unsupported	open or unsupported	-
+tip2015/nat_le_ge_eq	open or unsupported	open or unsupported	-
+tip2015/nat_le_ne_lt	open or unsupported	open or unsupported	-
+tip2015/nat_le_reflexive	open or unsupported	proof	induction vx <;> simp_all [vleq] <;> omega
+tip2015/nat_le_trans	open or unsupported	open or unsupported	-
+tip2015/nat_lt_asymmetric	open or unsupported	open or unsupported	-
+tip2015/nat_lt_irreflexive	open or unsupported	proof	induction vx <;> simp_all [vlt] <;> omega
+tip2015/nat_lt_ne	open or unsupported	open or unsupported	-
+tip2015/nat_lt_trans	open or unsupported	open or unsupported	-
+tip2015/nat_max_assoc	open or unsupported	open or unsupported	-
+tip2015/nat_max_comm	open or unsupported	open or unsupported	-
+tip2015/nat_max_idem	open or unsupported	proof	simp_all [vleq]
+tip2015/nat_min_max_abs	open or unsupported	open or unsupported	-
+tip2015/nat_min_max_distrib	open or unsupported	open or unsupported	-
+tip2015/nat_pow_le_factorial	open or unsupported	resource limit	-
+tip2015/nat_pow_one	open or unsupported	proof	induction vx <;> simp_all [vplus, vtimes, vformula_2d_pow] <;> omega
+tip2015/nat_pow_pow	open or unsupported	open or unsupported	-
+tip2015/nat_pow_times	open or unsupported	open or unsupported	-
+tip2015/regexp_Deeps	open or unsupported	open or unsupported	-
+tip2015/regexp_PlusAssociative	open or unsupported	open or unsupported	-
+tip2015/regexp_PlusCommutative	open or unsupported	open or unsupported	-
+tip2015/regexp_PlusIdempotent	open or unsupported	open or unsupported	-
+tip2015/regexp_RecAtom	open or unsupported	open or unsupported	-
+tip2015/regexp_RecEps	open or unsupported	open or unsupported	-
+tip2015/regexp_RecNil	open or unsupported	proof	induction vs <;> simp_all [vseq, vplus, veqA, veps, vepsR, vstep, vrecognise] <;> omega
+tip2015/regexp_RecPlus	open or unsupported	open or unsupported	-
+tip2015/regexp_RecSeq	open or unsupported	open or unsupported	-
+tip2015/regexp_RecStar	open or unsupported	open or unsupported	-
+tip2015/regexp_Reverse	open or unsupported	open or unsupported	-
+tip2015/regexp_SeqAssociative	open or unsupported	open or unsupported	-
+tip2015/regexp_SeqDistrPlus	open or unsupported	open or unsupported	-
+tip2015/regexp_Star	open or unsupported	open or unsupported	-
+tip2015/relaxedprefix_correct	open or unsupported	open or unsupported	-
+tip2015/relaxedprefix_is_prefix_1	open or unsupported	open or unsupported	-
+tip2015/relaxedprefix_is_prefix_2	open or unsupported	open or unsupported	-
+tip2015/relaxedprefix_is_prefix_3	open or unsupported	open or unsupported	-
+tip2015/relaxedprefix_is_prefix_4	open or unsupported	open or unsupported	-
+tip2015/rotate_self	open or unsupported	open or unsupported	-
+tip2015/rotate_snoc	open or unsupported	open or unsupported	-
+tip2015/rotate_snoc_self	open or unsupported	open or unsupported	-
+tip2015/rotate_structural_mod	open or unsupported	open or unsupported	-
+tip2015/sort_ISortCount	open or unsupported	open or unsupported	-
+tip2015/sort_ISortPermutes	open or unsupported	open or unsupported	-
+tip2015/sort_ISortSorts	open or unsupported	open or unsupported	-
+tip2015/sort_TSortCount	open or unsupported	open or unsupported	-
+tip2015/sort_TSortIsSort	open or unsupported	open or unsupported	-
+tip2015/sort_TSortPermutes	open or unsupported	open or unsupported	-
+tip2015/sort_TSortSorts	open or unsupported	open or unsupported	-
+tip2015/sort_nat_ISortCount	open or unsupported	open or unsupported	-
+tip2015/sort_nat_ISortPermutes	open or unsupported	open or unsupported	-
+tip2015/sort_nat_ISortSorts	open or unsupported	open or unsupported	-
+tip2015/sort_nat_TSortCount	open or unsupported	open or unsupported	-
+tip2015/sort_nat_TSortIsSort	open or unsupported	open or unsupported	-
+tip2015/sort_nat_TSortPermutes	open or unsupported	open or unsupported	-
+tip2015/sort_nat_TSortSorts	open or unsupported	open or unsupported	-
+tip2015/tree_Flatten2	open or unsupported	open or unsupported	-
+tip2015/tree_SwapAB	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_assoc1	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_assoc2	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_assoc3	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_comm12	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_comm13	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_comm23	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_rot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_rrot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_same	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3_spec	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_assoc1	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_assoc2	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_assoc3	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_comm12	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_comm13	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_comm23	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_rot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_rrot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_add3acc_spec	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul2_assoc	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul2_comm	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_assoc1	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_assoc2	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_assoc3	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_comm12	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_comm13	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_comm23	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_rot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_rrot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_same	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3_spec	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_assoc1	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_assoc2	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_assoc3	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_comm12	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_comm13	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_comm23	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_rot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_rrot	open or unsupported	open or unsupported	-
+tip2015/weird_nat_mul3acc_spec	open or unsupported	open or unsupported	-
+tip2015/weird_nat_op_assoc	open or unsupported	open or unsupported	-
+tip2015/weird_nat_op_assoc2	open or unsupported	open or unsupported	-
+tip2015/weird_nat_op_comm_comm	open or unsupported	open or unsupported	-
+tip2015/weird_nat_op_spec	open or unsupported	open or unsupported	-

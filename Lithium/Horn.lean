@@ -1,4 +1,4 @@
-import Lithium.Horn.Model
+import Lithium.Horn.Native
 
 /-!
 `lithium_horn t [rules]` discovers a joint numeric invariant about the
@@ -118,7 +118,7 @@ abbrev Solver := String → Nat → MetaM Response
 /-- Try the restricted system with concrete refinements, then the complete
     constructor equations. Failed replay is transactional. -/
 def search (root : MVarId) (input : Expr) (ms : Array Expr) (p : Problem)
-    (prove finish : Syntax) (solver : Solver := solve)
+    (prove finish : Syntax) (solver : Option Solver := none)
     (cache := false) (onSuccess : Expr → TacticM Unit := fun _ => pure ()) : TacticM Unit := do
   let opts ← getOptions
   let useCache := cache && lithium.horn.cache.get opts && (← System.FilePath.pathExists ".lake")
@@ -134,12 +134,17 @@ def search (root : MVarId) (input : Expr) (ms : Array Expr) (p : Problem)
   let seed := p.seed
   let full := p.script p.rules
   let mut last := "No invariant"
-  let mut script := p.script seed
+  let mut restricted := true
   for _ in [:limit + 2] do
+    let rules := if restricted then seed else p.rules
+    let script := p.script rules facts
     let isFull := script == full
-    let mut next := full
+    restricted := false
     report m!"Horn query\n{script}"
-    match ← solver script ms.size with
+    let result ← match solver with
+      | some external => external script ms.size
+      | none => Native.solve p rules facts
+    match result with
     | .unknown => last := "Horn solver returned unknown"
     | .unsafeQuery => last := "Horn clauses derive false"
     | .model args body =>
@@ -153,9 +158,9 @@ def search (root : MVarId) (input : Expr) (ms : Array Expr) (p : Problem)
         if let some tuple ← feedback law input ms depth then
           unless facts.contains tuple do
             facts := facts.push tuple
-            next := p.script seed facts
+            restricted := true
     if isFull then break
-    script := next
+    if !restricted then facts := #[]
   diagnose root depth
   throwError "{last}. No Lean proof found. Enable lithium.horn.trace for details"
 
@@ -227,5 +232,24 @@ elab_rules : tactic
   runHorn x rules.getElems ((more.map (·.getElems)).getD #[]) custom false
 | `(tactic| lithium_horn? $x:ident [$rules,*] $[tracking [$more,*]]? $[replay_by $custom:tacticSeq]?) =>
   runHorn x rules.getElems ((more.map (·.getElems)).getD #[]) custom true
+
+/-- Try the visible data inputs of the current target. In particular the
+    benchmark driver need not guess user names from a printed proposition. -/
+elab "lithium_horn? " "[" rules:term,* "]" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let target ← goal.getType
+  let mut last := m!"No visible induction variable"
+  for decl in (← getLCtx) do
+    if decl.isImplementationDetail || decl.isLet || !target.containsFVar decl.fvarId then continue
+    let some n := (← whnf decl.type).getAppFn.constName? | continue
+    let some (.inductInfo _) := (← getEnv).find? n | continue
+    let saved ← saveState
+    try
+      runHorn (mkIdent decl.userName) rules.getElems #[] none true
+      return
+    catch e =>
+      saved.restore
+      last := e.toMessageData
+  throwError "{last}"
 
 end Lithium.Horn

@@ -45,25 +45,35 @@ def tip_source(body, mode, depth, effort):
         imports = "import waterfall\n"
         proof = f"waterfall (effort := {effort}) [{rules}]"
     else:
-        imports = "import Lithium.Horn\n"
-        # Try the visible data binders. Lean checks that each is an actual
-        # induction variable and that the suggested proof closes the goal.
-        statement = body.split("def problem : Prop := ")[1]
-        xs = list(dict.fromkeys(re.findall(r"\((v\w+) : ", statement)))
-        if not xs:
-            return None
-        proof = "intros\n  expose_names\n  first" + "".join(
-            f"\n  | lithium_horn? {x} [{rules}]" for x in xs)
+        imports = ("import Lithium.Discover\nset_option lithium.horn.cache false\n"
+                   f"set_option lithium.horn.unroll {depth}\nset_option inox.timeout 2\n")
+        tactic = "lithium?" if mode == "discover" else "lithium_horn?"
+        proof = f"intros\n  expose_names\n  {tactic} [{rules}]"
     return (imports + prefix + body + f"namespace {namespace}\n"
             f"theorem benchmark : problem := by\n  unfold problem\n  {proof}\n"
             f"#print axioms benchmark\nend {namespace}\n")
 
 
-def run(name, mode, timeout, depth, effort, definitions):
+def record_proof(path, source, output, timeout, destination):
+    """Save only suggestions that compile in isolation without Lithium."""
+    match = re.search(r"Try this:\n  \[apply\] (.*?)(?=\n[^ \n]|\Z)", output, re.S)
+    if not match:
+        return False
+    prelude = source[source.index("set_option linter"):].split("  lithium", 1)[0]
+    text = "import Lean\n" + prelude + "  " + match[1].rstrip() + "\n#print axioms benchmark\n"
+    text += "end " + prelude.split("namespace ")[-1].splitlines()[0] + "\n"
+    path.write_text(text)
+    result = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+    if result.returncode or "sorryAx" in result.stdout:
+        return False
+    destination.write_text(text)
+    return True
+
+
+def run(name, mode, timeout, depth, effort, definitions, proofs):
     if "/" in name:
         source = tip_source(definitions[name], mode, depth, effort)
-        if source is None:
-            return name, mode, "no induction variable", ""
     elif mode == "waterfall":
         rules = relevant_definitions(name, definitions)
         source = ("import LithiumBench\nimport waterfall\nopen LithiumBench\n"
@@ -79,6 +89,10 @@ def run(name, mode, timeout, depth, effort, definitions):
         try:
             result = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+            if proofs and not result.returncode and "sorryAx" not in result.stdout:
+                destination = proofs / (name.replace("/", "__") + ".lean")
+                if not record_proof(path, source, result.stdout, timeout, destination):
+                    return name, mode, "replay failed", result.stdout
         except subprocess.TimeoutExpired:
             return name, mode, "process timeout", ""
     if result.returncode:
@@ -86,9 +100,13 @@ def run(name, mode, timeout, depth, effort, definitions):
             status = "open"
         elif "ambient resource limit" in result.stdout or "maximum number of heartbeats" in result.stdout:
             status = "resource limit"
+        elif mode in ("horn", "discover") and "confirmed a counterexample to the original goal" in result.stdout:
+            status = "confirmed"
+        elif mode in ("horn", "discover") and "error:" in result.stdout:
+            status = "open or unsupported"
         else:
             status = "error"
-    elif mode in ("waterfall", "horn"):
+    elif mode in ("waterfall", "horn", "discover"):
         status = "proof" if "sorryAx" not in result.stdout else "incomplete"
     else:
         status = next((status for status in ("confirmed", "unconfirmed", "no model", "unknown")
@@ -98,13 +116,14 @@ def run(name, mode, timeout, depth, effort, definitions):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("lithium", "waterfall", "both", "horn"), default="lithium")
+    parser.add_argument("--mode", choices=("lithium", "waterfall", "both", "horn", "discover"), default="lithium")
     parser.add_argument("--tip", choices=("definitions", "equations", "all"))
     parser.add_argument("--depth", type=int, default=12)
     parser.add_argument("--effort", type=int, default=1000)
     parser.add_argument("--timeout", type=int, default=15)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--logs", type=Path)
+    parser.add_argument("--proofs", type=Path)
     parser.add_argument("cases", nargs="*")
     args = parser.parse_args()
     if min(args.jobs, args.timeout, args.effort) < 1 or args.depth < 0:
@@ -115,7 +134,7 @@ def main():
     if args.tip:
         definitions = tip_cases(args.tip)
         names = sorted(definitions)
-    elif args.mode == "horn":
+    elif args.mode in ("horn", "discover"):
         parser.error("automatic Horn attempts require --tip definitions")
     elif not args.cases:
         names = [n for n in names if n not in ("fibonacciShift", "sequencePolynomial")]
@@ -123,12 +142,16 @@ def main():
         parser.error(f"unknown cases: {', '.join(sorted(unknown))}")
     modes = ("lithium", "waterfall") if args.mode == "both" else (args.mode,)
     targets = [(name, mode) for name in args.cases or names for mode in modes]
+    if args.proofs:
+        if args.mode not in ("discover", "horn"):
+            parser.error("--proofs requires discover or horn mode")
+        args.proofs.mkdir(parents=True, exist_ok=True)
     if args.logs:
         args.logs.mkdir(parents=True, exist_ok=True)
     print("case\tmode\tstatus", flush=True)
     with ThreadPoolExecutor(args.jobs) as pool:
         for name, mode, status, output in pool.map(
-                lambda target: run(*target, args.timeout, args.depth, args.effort, definitions), targets):
+                lambda target: run(*target, args.timeout, args.depth, args.effort, definitions, args.proofs), targets):
             print(f"{name}\t{mode}\t{status}", flush=True)
             if args.logs:
                 (args.logs / f"{name.replace('/', '__')}-{mode}.log").write_text(output)

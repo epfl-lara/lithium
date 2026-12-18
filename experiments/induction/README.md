@@ -2,6 +2,8 @@
 
 The prototype combines counterexample-guided fitting of affine relations with a second entry point for structural lemmas. Waterfall checks each proposed lemma before it enters the proof context. The typed, bounded counterexample finder lives in Lithium and has no Waterfall dependency.
 
+See the [expanded TIP corpus](../../LithiumBench/TIP/README.md) for 560 Lean obligations. The historical pilot below uses the earlier sample. Its two OEIS cases are now opt-in by name.
+
 ## Benchmark provenance
 
 The propositions in [Problems.lean](../../LithiumBench/Problems.lean) are definitions so each solver starts with the goal and its program definitions. Neither imported solutions nor results from other cases are in scope. This is a purposive sample, with overlapping families and a mix of expected proofs and counterexamples.
@@ -61,5 +63,5 @@ LEAN_PATH=/path/to/waterfall/.lake/build/lib/lean \
 ## Horn clause experiment
 
 The [Horn tactic](horn/README.md) extracts recursive transitions in Lean,
-asks Eldarica for joint invariants, and replays them in Lean with optional
+uses Lean’s `omega` to find joint invariants, and replays them in Lean with optional
 Waterfall support. The examples include a guided proof of `sumReverseSort`.

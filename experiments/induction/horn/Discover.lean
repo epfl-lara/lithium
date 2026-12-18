@@ -2,7 +2,7 @@ import Lithium.Horn
 import LithiumBench
 
 /-!
-Integration examples. Run with Eldarica 2.3 and Inox on PATH.
+Lean-only Horn examples. Inox optionally supplies counterexamples.
 Use `set_option lithium.horn.trace true` to inspect the queries and feedback.
 -/
 namespace HornExamples
@@ -54,6 +54,23 @@ def total : List Int → Int
 theorem total_nonneg (xs : List Int) : 0 ≤ total xs := by
   lithium_horn xs [total, delta]
 
+-- The two lower bounds suggested by the empty list fail on a negative
+-- payload. The difference between the rates is preserved for every payload.
+def income : List Int → Int
+  | [] => 2
+  | x :: xs => income xs + x + 3
+
+def expense : List Int → Int
+  | [] => 1
+  | x :: xs => expense xs + x + 3
+
+def balance : List Int → Int
+  | [] => 0
+  | _ :: xs => balance xs + income xs - expense xs
+
+theorem solvent (xs : List Int) : 0 ≤ balance xs := by
+  lithium_horn xs [balance, income, expense]
+
 private theorem sumCat (xs ys : List Int) : sum (cat xs ys) = sum xs + sum ys := by
   induction xs <;> simp [cat, sum, *] <;> omega
 
@@ -101,6 +118,7 @@ theorem badBudget : ¬ ∀ p, work p ≤ 2 * size p + 1 := by
 #print axioms fuelCap
 #print axioms partition
 #print axioms total_nonneg
+#print axioms solvent
 #print axioms reverseSort
 #print axioms budget
 #print axioms fullBudget
